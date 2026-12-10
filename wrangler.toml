@@ -1,0 +1,42 @@
+# JoySync — three-way calendar sync (iCloud master ↔ Google ↔ Outlook)
+# Runs as a Cloudflare Worker on a cron schedule, with a password-protected
+# dashboard served by the Worker itself.
+name = "joysync"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Runs the sync every 10 minutes.
+[triggers]
+crons = ["*/10 * * * *"]
+
+# KV namespace holding the sync state (UID mappings, last-run stats, recent
+# activity) and login rate-limit counters.
+# Create it with:  wrangler kv namespace create SYNC_STATE
+# then replace the id below with the id wrangler prints.
+[[kv_namespaces]]
+binding = "SYNC_STATE"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# Google calendar to sync with. "primary" = the account's main calendar.
+GOOGLE_CALENDAR_ID = "primary"
+# Outlook calendar to sync with. "primary" = the account's default calendar.
+MS_CALENDAR_ID = "primary"
+# Display name of the iCloud calendar to sync with (as shown in Apple Calendar).
+ICLOUD_CALENDAR_NAME = "Calendar"
+# Safety default: log planned changes without writing anything.
+# Set to "false" (as a secret or var) to enable live sync.
+DRY_RUN = "true"
+# What mirrored copies in Google/Outlook show: "busy" (default — title
+# becomes "Busy", details stripped), "private" (title "Private") or "full"
+# (title, description and location as-is). iCloud always keeps full details.
+PRIVACY_MODE = "busy"
+
+# Secrets (set with `wrangler secret put NAME` — never commit these):
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
+#   MS_CLIENT_ID, MS_CLIENT_SECRET, MS_REFRESH_TOKEN
+#   ICLOUD_USERNAME, ICLOUD_APP_PASSWORD
+#   DASHBOARD_USERNAME, DASHBOARD_PASSWORD_HASH, SESSION_SECRET
+# Optional secrets:
+#   MANUAL_SYNC_TOKEN — if set, POST /sync?token=<value> triggers a sync
+#   without a dashboard session (for automation).

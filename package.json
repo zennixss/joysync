@@ -1,0 +1,36 @@
+{
+  "description": "JoySync \u2014 three-way calendar sync between Apple iCloud Calendar (master), Google Calendar and Outlook Calendar, running as a Cloudflare Worker with a password-protected dashboard.",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.172.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "joysync",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "secret:google-client-id": "wrangler secret put GOOGLE_CLIENT_ID",
+    "secret:google-client-secret": "wrangler secret put GOOGLE_CLIENT_SECRET",
+    "secret:google-refresh-token": "wrangler secret put GOOGLE_REFRESH_TOKEN",
+    "secret:icloud-app-password": "wrangler secret put ICLOUD_APP_PASSWORD",
+    "secret:icloud-username": "wrangler secret put ICLOUD_USERNAME",
+    "test": "npm run build && node test/run-tests.mjs",
+    "typecheck": "tsc --noEmit",
+    "password": "node scripts/make-password-hash.mjs",
+    "tokens:google": "node scripts/get-google-token.mjs",
+    "tokens:microsoft": "node scripts/get-microsoft-token.mjs",
+    "secret:ms-client-id": "wrangler secret put MS_CLIENT_ID",
+    "secret:ms-client-secret": "wrangler secret put MS_CLIENT_SECRET",
+    "secret:ms-refresh-token": "wrangler secret put MS_REFRESH_TOKEN",
+    "secret:dashboard-username": "wrangler secret put DASHBOARD_USERNAME",
+    "secret:dashboard-password-hash": "wrangler secret put DASHBOARD_PASSWORD_HASH",
+    "secret:session-secret": "wrangler secret put SESSION_SECRET"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
